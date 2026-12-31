@@ -30,15 +30,9 @@ public class SprintLogApp {
 
         while (true) {
             // 메뉴 보여주기
-            System.out.println();
-            System.out.println("1. 학습 기록 추가");
-            System.out.println("2. 오늘 요약 보기");
-            System.out.println("3. 기록 목록 보기");
-            System.out.println("4. 주간 학습 보기");
-            System.out.println("0. 종료");
-            System.out.print("메뉴를 고르세요: ");
-            int menu = Integer.parseInt(sc.nextLine());
+            printMenu();
 
+            int menu = Integer.parseInt(sc.nextLine());
             if (menu == 0) {
                 System.out.println("오늘도 수고했어요. 내일 또 만나요!");
                 break;
@@ -72,29 +66,6 @@ public class SprintLogApp {
                     System.out.print("공개할까요?(true, false): ");
                     boolean isPublic = Boolean.parseBoolean(sc.nextLine());
 
-                    // 계산
-                    int hours = minutes / 60;                              // ① 산술
-                    int restMinutes = minutes % 60;                        // ① 산술
-
-                    // switch 괄호 안에는 정수(int), char, 문자열, enum 타입만 들어갈 수 있음 (실수 안됨!)
-                    String typeName = switch (typeCode) {
-                        case 1 -> "강의";
-                        case 2 -> "실습";
-                        case 3 -> "독서";
-                        default -> "기타";
-                    };
-
-                    String studyLevel;
-                    if(minutes >= 120) {
-                        studyLevel = "집중 학습";
-                    } else if (minutes >= 60) {
-                        studyLevel = "충분한 학습";
-                    } else if (minutes >= 30) {
-                        studyLevel = "짧은 학습";
-                    } else {
-                        studyLevel = "맛보기 학습";
-                    }
-
                     titles[recordCount] = title;
                     typeCodes[recordCount] = typeCode;
                     studyMinutes[recordCount] = minutes;
@@ -108,8 +79,8 @@ public class SprintLogApp {
                     System.out.println();
                     System.out.println("[기록 완료]");
                     System.out.println("내용: " + title);
-                    System.out.println("종류: " + typeName);
-                    System.out.printf("학습 시간: %d시간 %d분 (%s)\n", hours, restMinutes, studyLevel);
+                    System.out.println("종류: " + getTypeName(typeCode));
+                    System.out.printf("학습 시간: %s (%s)\n", formatMinutes(minutes), getStudyLevel(minutes));
                     System.out.println("집중도: " + focusGrade);
                     if (isPublic) {
                         if (focusGrade == 'A' && minutes >= 60) {
@@ -126,37 +97,7 @@ public class SprintLogApp {
                     }
                 }
                 case 2 -> {
-                    if (recordCount == 0) {
-                        System.out.println("아직 오늘 기록이 없습니다.");
-                    } else {
-                        double achievementRate = (double) totalMinutes / dailyGoalMinutes * 100;
-                        int filled = totalMinutes * 10 / dailyGoalMinutes;  // 10칸 중 채울 칸 수
-                        if (filled > 10) {
-                            filled = 10;
-                        }
-
-                        System.out.println();
-                        System.out.println("[오늘 요약]");
-                        System.out.printf("기록 수: %d개\n", recordCount);
-                        System.out.printf("총 학습 시간: %d시간 %d분\n", totalMinutes / 60, totalMinutes % 60);
-                        System.out.printf("목표 달성률: %.2f%%\n", achievementRate);
-
-                        // 달성률 표시
-                        for (int i = 0; i < 10; i++) {
-                            if (i < filled) {
-                                System.out.print("■");
-                            } else {
-                                System.out.print("□");
-                            }
-                        }
-                        System.out.println();
-
-                        if (totalMinutes >= dailyGoalMinutes) {
-                            System.out.println("목표 달성! 오늘 목표를 채웠어요.");
-                        } else {
-                            System.out.printf("목표까지 남은 시간: %d분\n", (dailyGoalMinutes - totalMinutes));
-                        }
-                    }
+                    printSummary(studyMinutes, recordCount, dailyGoalMinutes);
                 }
                 case 3 -> {
                     if (recordCount == 0) {
@@ -166,7 +107,7 @@ public class SprintLogApp {
                     System.out.println();
                     System.out.println("[기록 목록]");
                     for (int i = 0; i < recordCount; i++) {
-                        System.out.printf("%d. %s - %d분 (집중도: %C)", i+1, titles[i], studyMinutes[i], forcusGrades[i]);
+                        System.out.printf("%d. [%s] %s - %s (집중도: %C)", i+1, getTypeName(typeCodes[i]), titles[i], formatMinutes(studyMinutes[i]), forcusGrades[i]);
                         if (publicFlags[i]) {
                             System.out.print(" 공개");
                         }
@@ -201,4 +142,84 @@ public class SprintLogApp {
             }
         }
     }
+
+    static void printMenu() {
+        System.out.println();
+        System.out.println("1. 학습 기록 추가");
+        System.out.println("2. 오늘 요약 보기");
+        System.out.println("3. 기록 목록 보기");
+        System.out.println("4. 주간 학습 보기");
+        System.out.println("0. 종료");
+        System.out.print("메뉴를 고르세요: ");
+    }
+
+    static String getTypeName(int typeCode) {
+        // switch 괄호 안에는 정수(int), char, 문자열, enum 타입만 들어갈 수 있음 (실수 안됨!)
+        return switch (typeCode) {
+            case 1 -> "강의";
+            case 2 -> "실습";
+            case 3 -> "독서";
+            default -> "기타";
+        };
+    }
+
+    static String getStudyLevel(int minutes) {
+        if(minutes >= 120) {
+            return "집중 학습";
+        } else if (minutes >= 60) {
+            return "충분한 학습";
+        } else if (minutes >= 30) {
+            return "짧은 학습";
+        } else {
+            return "맛보기 학습";
+        }
+    }
+
+    static String formatMinutes(int minutes) {
+        return minutes / 60 + "시간 " + minutes % 60 + "분";
+    }
+
+    static int sum(int[] values, int count) {
+        int total = 0;
+        for (int i = 0; i < count; i++) {
+            total += values[i];
+        }
+
+        return total;
+    }
+
+    static void printSummary(int[] studyMinutes, int recordCount, int dailyGoalMinutes) {
+        if (recordCount == 0) {
+            System.out.println("아직 오늘 기록이 없습니다.");
+        } else {
+            double achievementRate = (double) sum(studyMinutes, recordCount) / dailyGoalMinutes * 100;
+            int filled = sum(studyMinutes, recordCount) * 10 / dailyGoalMinutes;  // 10칸 중 채울 칸 수
+            if (filled > 10) {
+                filled = 10;
+            }
+
+            System.out.println();
+            System.out.println("[오늘 요약]");
+            System.out.printf("기록 수: %d개\n", recordCount);
+            System.out.printf("총 학습 시간: %s\n", formatMinutes(sum(studyMinutes, recordCount)));
+            System.out.printf("목표 달성률: %.2f%%\n", achievementRate);
+
+            // 달성률 표시
+            for (int i = 0; i < 10; i++) {
+                if (i < filled) {
+                    System.out.print("■");
+                } else {
+                    System.out.print("□");
+                }
+            }
+            System.out.println();
+
+            if (sum(studyMinutes, recordCount) >= dailyGoalMinutes) {
+                System.out.println("목표 달성! 오늘 목표를 채웠어요.");
+            } else {
+                System.out.printf("목표까지 남은 시간: %d분\n", (dailyGoalMinutes - sum(studyMinutes, recordCount)));
+            }
+        }
+    }
+
 }
